@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+newspaper3k
+transformers
+torch
+requests
+beautifulsoup4
+python-multipart
+lxml[html_clean]
+lxml_html_clean
+

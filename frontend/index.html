@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TruthLens – Neon Fake News Detector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Charts + html2canvas -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    @keyframes neonPulse {
+      0% {
+        box-shadow:
+          0 0 6px rgba(255, 0, 60, 0.6),
+          0 0 14px rgba(255, 0, 60, 0.6),
+          0 0 24px rgba(255, 0, 60, 0.4);
+      }
+      100% {
+        box-shadow:
+          0 0 10px rgba(255, 0, 60, 0.9),
+          0 0 25px rgba(255, 0, 60, 0.8),
+          0 0 45px rgba(255, 0, 60, 0.6);
+      }
+    }
+
+    @keyframes borderNeon {
+      0% {
+        box-shadow:
+          0 0 4px rgba(255, 0, 60, 0.7),
+          0 0 12px rgba(255, 0, 60, 0.8);
+      }
+      100% {
+        box-shadow:
+          0 0 8px rgba(255, 0, 60, 1),
+          0 0 24px rgba(255, 0, 60, 1);
+      }
+    }
+
+    .animate-neon {
+      animation: neonPulse 1.6s ease-in-out infinite alternate;
+    }
+
+    .animate-border-neon {
+      animation: borderNeon 1.5s ease-in-out infinite alternate;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050508;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #ff003c;
+      border-radius: 10px;
+      box-shadow: 0 0 12px #ff003c;
+    }
+
+    .custom-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #ff003c #050508;
+    }
+
+    .animate-fadeIn {
+      animation: fadeIn 0.4s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body
+  class="min-h-screen text-red-50 flex items-center justify-center px-4"
+  style="background: radial-gradient(circle at top, rgba(255,0,60,0.25), #020106 45%, #000000 80%);"
+>
+  <div class="max-w-6xl w-full py-6">
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div>
+        <div
+          class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/80 border border-[rgba(255,0,60,0.7)] shadow-[0_0_20px_rgba(255,0,60,0.7)] mb-2 animate-neon"
+        >
+          <span class="w-2 h-2 rounded-full bg-[rgb(255,0,80)] animate-pulse"></span>
+          <span class="text-[11px] tracking-[0.18em] uppercase text-red-200">
+            AI-POWERED MISINFORMATION SHIELD
+          </span>
+        </div>
+        <h1
+          class="text-3xl md:text-4xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[#ff003c] via-red-400 to-rose-200"
+        >
+          TruthLens <span class="text-red-500">◎</span>
+        </h1>
+        <p class="mt-2 text-sm md:text-base text-red-200/90 max-w-xl">
+          A neon-lit AI tool that
+          <span class="text-[#ff4b7b] font-semibold">dissects any news article</span> — checking its tone, summarizing
+          its content, and estimating how trustworthy it looks in seconds.
+        </p>
+      </div>
+      <div class="flex flex-col items-start md:items-end gap-2">
+        <div class="flex flex-wrap gap-2 justify-end">
+          <span
+            class="inline-flex items-center gap-1 text-[11px] md:text-xs px-3 py-1 rounded-full bg-black/80 border border-red-700/80 text-red-200/90 shadow-[0_0_14px_rgba(255,0,60,0.7)]"
+          >
+            Built with FastAPI ⚡
+          </span>
+          <span
+            class="inline-flex items-center gap-1 text-[11px] md:text-xs px-3 py-1 rounded-full bg-black/80 border border-red-700/80 text-red-200/80"
+          >
+            Neon prototype – heuristic only
+          </span>
+        </div>
+        <p class="text-[11px] text-red-300/70">
+          This is an assistant, not a judge. Always double-check critical news with multiple trusted sources.
+        </p>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="mb-5 border-b border-red-900/70">
+      <div
+        class="inline-flex rounded-2xl bg-black/80 border border-red-800/80 p-1 shadow-[0_0_18px_rgba(255,0,60,0.6)]"
+      >
+        <button
+          class="tab-btn px-4 py-2 text-xs md:text-sm font-medium rounded-xl bg-[rgba(20,0,20,0.9)] text-red-50 shadow-inner shadow-black/60"
+          data-tab="analyze"
+        >
+          🧠 Analyze article
+        </button>
+        <button
+          class="tab-btn px-4 py-2 text-xs md:text-sm font-medium rounded-xl text-red-200/80 hover:text-red-50 hover:bg-[rgba(30,0,20,0.8)] transition"
+          data-tab="history"
+        >
+          🕒 History
+        </button>
+        <button
+          class="tab-btn px-4 py-2 text-xs md:text-sm font-medium rounded-xl text-red-200/80 hover:text-red-50 hover:bg-[rgba(30,0,20,0.8)] transition"
+          data-tab="analytics"
+        >
+          📊 Analytics
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="space-y-5">
+      <!-- Analyze Tab -->
+      <section
+        id="analyzeSection"
+        class="grid gap-6 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] items-start"
+      >
+        <!-- Left Panel -->
+        <section
+          class="bg-[rgba(5,0,10,0.92)] border border-[rgba(255,0,60,0.5)] rounded-2xl shadow-[0_20px_80px_rgba(0,0,0,0.9)] backdrop-blur-xl p-5 md:p-6 animate-border-neon"
+        >
+          <form id="analyzeForm" class="space-y-4">
+            <div class="flex flex-col gap-2">
+              <label class="block text-sm font-medium text-red-100">
+                News article link
+              </label>
+              <div class="flex flex-col md:flex-row gap-3">
+                <input
+                  id="urlInput"
+                  type="url"
+                  required
+                  placeholder="https://example.com/news/..."
+                  class="w-full px-4 py-3 rounded-xl bg-black/90 border border-[rgba(255,0,90,0.7)] text-sm text-red-50 focus:outline-none focus:ring-2 focus:ring-[#ff003c] focus:border-[#ff4b7b] placeholder:text-red-400/60 shadow-[0_0_12px_rgba(255,0,90,0.6)]"
+                />
+                <button
+                  type="submit"
+                  id="analyzeBtn"
+                  class="flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold bg-gradient-to-r from-[#ff003c] to-[#ff4b7b] hover:from-[#ff335c] hover:to-[#ff6a8f] active:scale-95 transition shadow-[0_0_18px_rgba(255,0,90,0.9)]"
+                >
+                  <span id="btnText">Run Neon Scan</span>
+                  <span
+                    id="btnSpinner"
+                    class="hidden w-4 h-4 border-2 border-red-200/80 border-t-transparent rounded-full animate-spin shadow-[0_0_10px_rgba(255,0,90,0.9)]"
+                  ></span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onclick="fillRandomURL()"
+                  class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/80 border border-red-800/80 text-[11px] md:text-xs text-red-200/90 hover:bg-[rgba(40,0,20,0.9)] hover:border-red-500/90 shadow-[0_0_12px_rgba(255,0,90,0.6)] transition"
+                >
+                  🎲 Random sample URL
+                </button>
+                <p class="text-[11px] text-red-300/80 text-right">
+                  This demo doesn’t store your links online. History is saved only in your browser.
+                </p>
+              </div>
+            </div>
+          </form>
+
+          <!-- Error -->
+          <div
+            id="errorBox"
+            class="hidden mt-4 rounded-xl border border-red-600/70 bg-[rgba(40,0,10,0.95)] px-4 py-3 text-sm text-red-100 shadow-[0_0_18px_rgba(255,0,90,0.8)]"
+          >
+            <span id="errorText"></span>
+          </div>
+
+          <!-- Result -->
+          <div id="articleBox" class="hidden mt-5 space-y-4 animate-fadeIn">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-[11px] uppercase tracking-wide text-red-400 mb-1">Article</p>
+                <h2
+                  id="articleTitle"
+                  class="text-lg font-semibold text-red-50 line-clamp-2"
+                ></h2>
+                <p
+                  id="articleDomain"
+                  class="text-xs text-red-300/80 mt-1"
+                ></p>
+              </div>
+              <div
+                id="credibilityBadge"
+                class="text-xs font-semibold px-3 py-1 rounded-full bg-black/90 border border-red-700/90 text-red-100 shadow-[0_0_12px_rgba(255,0,90,0.8)]"
+              >
+                Score: --
+              </div>
+            </div>
+
+            <!-- Summary -->
+            <div
+              class="bg-black/90 border border-red-800/90 rounded-xl p-4 text-sm leading-relaxed text-red-100 shadow-[0_0_22px_rgba(255,0,90,0.8)]"
+            >
+              <div class="flex items-center justify-between mb-2 gap-2">
+                <p class="text-[11px] uppercase tracking-wide text-red-400">
+                  AI Summary
+                </p>
+                <div class="flex gap-2">
+                  <button
+                    type="button"
+                    id="shareCardBtn"
+                    class="text-[11px] px-2 py-1 rounded-lg bg-[rgba(40,0,25,0.95)] border border-red-700/90 text-red-200/90 hover:bg-[rgba(70,0,35,0.98)] transition shadow-[0_0_12px_rgba(255,0,90,0.7)]"
+                  >
+                    📸 Share card
+                  </button>
+                  <button
+                    type="button"
+                    id="copySummaryBtn"
+                    class="text-[11px] px-2 py-1 rounded-lg bg-[rgba(35,0,20,0.9)] border border-red-700/90 text-red-200/90 hover:bg-[rgba(60,0,30,0.95)] transition shadow-[0_0_12px_rgba(255,0,90,0.7)]"
+                  >
+                    📋 Copy
+                  </button>
+                </div>
+              </div>
+              <p id="summaryText" class="text-red-100"></p>
+            </div>
+
+            <!-- Heatmap -->
+            <div
+              class="bg-black/90 border border-red-900/90 rounded-xl p-4 text-[11px] text-red-200/90 shadow-[0_0_20px_rgba(255,0,90,0.6)]"
+            >
+              <div class="flex items-center justify-between mb-2">
+                <p class="uppercase tracking-wide text-red-400 text-[11px]">
+                  Sentence heatmap
+                </p>
+                <div class="flex gap-2 items-center text-[10px]">
+                  <span class="inline-flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> factual
+                  </span>
+                  <span class="inline-flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> strong
+                  </span>
+                  <span class="inline-flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-red-500"></span> emotional
+                  </span>
+                </div>
+              </div>
+              <div id="heatmapList" class="space-y-1 max-h-40 overflow-y-auto custom-scroll"></div>
+            </div>
+
+            <!-- Tips -->
+            <div class="grid gap-3 md:grid-cols-2 text-[11px] text-red-300/85">
+              <div
+                class="bg-black/90 border border-red-900/90 rounded-xl p-3 shadow-[0_0_16px_rgba(255,0,90,0.6)]"
+              >
+                <p class="font-semibold text-red-100 mb-1">How to use this?</p>
+                <p>
+                  Treat the score and summary as a
+                  <span class="text-[#ff4b7b] font-semibold">first impression</span>, not a final verdict.
+                </p>
+              </div>
+              <div
+                class="bg-black/90 border border-red-900/90 rounded-xl p-3 shadow-[0_0_16px_rgba(255,0,90,0.6)]"
+              >
+                <p class="font-semibold text-red-100 mb-1">Pro tip</p>
+                <p>
+                  Compare the same news on different websites. Reliable stories usually agree on core facts.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Panel -->
+        <section class="space-y-4">
+          <!-- Credibility -->
+          <div
+            class="bg-[rgba(5,0,10,0.92)] border border-[rgba(255,0,60,0.55)] rounded-2xl p-4 md:p-5 shadow-[0_20px_80px_rgba(0,0,0,0.95)] backdrop-blur-xl"
+          >
+            <p class="text-[11px] uppercase tracking-wide text-red-400 mb-2">
+              Credibility estimate
+            </p>
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <p id="credLabel" class="text-sm font-semibold text-red-50">—</p>
+                <p class="text-[11px] text-red-300/85 mt-1">
+                  A heuristic score computed using domain hints, emotional tone, and writing style.
+                </p>
+              </div>
+              <div class="relative">
+                <div
+                  class="w-16 h-16 rounded-full bg-black/90 border border-red-700/90 flex items-center justify-center shadow-[0_0_20px_rgba(255,0,90,0.9)]"
+                >
+                  <span
+                    id="credScore"
+                    class="text-lg font-bold text-red-50"
+                  >
+                    --
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="w-full bg-red-950/70 rounded-full h-2 overflow-hidden">
+              <div id="credBar" class="h-2 w-0 rounded-full transition-all duration-500"></div>
+            </div>
+
+            <ul class="mt-3 text-[11px] text-red-300/85 space-y-1">
+              <li>• Higher scores often mean cleaner writing and more reputable domains.</li>
+              <li>• Lower scores can indicate clickbait, satire, or heavy emotional framing.</li>
+            </ul>
+          </div>
+
+          <!-- Sentiment -->
+          <div
+            class="bg-[rgba(5,0,10,0.92)] border border-[rgba(255,0,60,0.55)] rounded-2xl p-4 md:p-5 shadow-[0_20px_80px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          >
+            <p class="text-[11px] uppercase tracking-wide text-red-400 mb-2">
+              Tone & sentiment
+            </p>
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <p id="sentimentLabel" class="text-sm font-semibold text-red-50">—</p>
+                <p class="text-[11px] text-red-300/85 mt-1 max-w-xs">
+                  Extremely negative or fear-focused articles might be trying to trigger emotions instead of informing.
+                </p>
+              </div>
+              <div>
+                <p class="text-[10px] text-red-300/80 mb-1 text-right">
+                  Model confidence
+                </p>
+                <p
+                  id="sentimentScore"
+                  class="text-lg font-bold text-right text-red-50"
+                >
+                  --
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reminder -->
+          <div
+            class="bg-black/95 border border-red-900/90 rounded-2xl p-4 md:p-5 text-[11px] text-red-300/85 shadow-[0_20px_80px_rgba(0,0,0,1)] backdrop-blur-xl"
+          >
+            <p class="font-semibold text-red-100 mb-1">Reminder ⚠️</p>
+            <p>
+              This is a neon prototype built for experimentation and learning. Use it as a
+              <span class="text-[#ff4b7b] font-semibold">decision support tool</span>, not the final judge of truth.
+            </p>
+          </div>
+        </section>
+      </section>
+
+      <!-- History Tab -->
+      <section id="historySection" class="hidden">
+        <div
+          class="bg-[rgba(5,0,10,0.95)] border border-[rgba(255,0,60,0.6)] rounded-2xl p-5 md:p-6 shadow-[0_22px_90px_rgba(0,0,0,1)] backdrop-blur-xl"
+        >
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-semibold text-red-50">History</h2>
+              <p class="text-[11px] text-red-300/85">
+                Previously scanned articles are stored locally in your browser. Clearing site data resets this list.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="clearHistoryBtn"
+              class="text-[11px] px-3 py-1.5 rounded-xl bg-black/90 border border-red-800/90 text-red-200/90 hover:bg-red-950/90 hover:border-red-500/90 hover:text-red-50 shadow-[0_0_16px_rgba(255,0,90,0.9)] transition"
+            >
+              🧹 Clear history
+            </button>
+          </div>
+
+          <div
+            id="historyEmpty"
+            class="text-center py-10 text-red-400/70 text-sm"
+          >
+            <p class="mb-1">No articles analyzed yet.</p>
+            <p class="text-[11px]">
+              Go to <span class="text-[#ff4b7b] font-semibold">Analyze article</span> and run your first neon scan.
+            </p>
+          </div>
+
+          <div
+            id="historyList"
+            class="hidden space-y-3 max-h-[420px] overflow-y-auto pr-1 custom-scroll"
+          ></div>
+        </div>
+      </section>
+
+      <!-- Analytics Tab -->
+      <section id="analyticsSection" class="hidden">
+        <div
+          class="bg-[rgba(5,0,10,0.96)] border border-[rgba(255,0,60,0.7)] rounded-2xl p-5 md:p-6 shadow-[0_24px_90px_rgba(0,0,0,1)] backdrop-blur-xl"
+        >
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-lg font-semibold text-red-50">Analytics Dashboard</h2>
+              <p class="text-[11px] text-red-300/85">
+                Insight from your local scan history – all charts are generated on your device.
+              </p>
+            </div>
+            <div
+              class="text-[11px] px-3 py-1.5 rounded-xl bg-black/90 border border-red-800/90 text-red-200/90 shadow-[0_0_14px_rgba(255,0,90,0.8)]"
+            >
+              Avg Credibility: <span id="avgScore">--</span>
+            </div>
+          </div>
+
+          <div class="grid gap-5 md:grid-cols-2">
+            <div
+              class="bg-black/90 border border-red-900/90 rounded-xl p-4 shadow-[0_0_18px_rgba(255,0,90,0.7)]"
+            >
+              <p class="text-[11px] uppercase tracking-wide text-red-400 mb-2">
+                Sentiment distribution
+              </p>
+              <canvas id="sentimentChart" height="220"></canvas>
+            </div>
+            <div
+              class="bg-black/90 border border-red-900/90 rounded-xl p-4 shadow-[0_0_18px_rgba(255,0,90,0.7)]"
+            >
+              <p class="text-[11px] uppercase tracking-wide text-red-400 mb-2">
+                Top domains scanned
+              </p>
+              <canvas id="domainChart" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hidden Share Card for Image Generation -->
+  <div
+    id="shareCard"
+    class="fixed left-[-9999px] top-[-9999px] w-[420px] p-5 rounded-2xl bg-black border border-red-700 shadow-[0_0_30px_rgba(255,0,90,0.9)] text-red-50 font-sans"
+  >
+    <div class="flex items-center justify-between mb-3">
+      <h3 id="shareTitle" class="text-sm font-semibold line-clamp-2">
+        TruthLens Analysis
+      </h3>
+      <div class="text-right">
+        <p class="text-[10px] text-red-300">Credibility</p>
+        <p id="shareScore" class="text-xl font-bold text-red-100">--</p>
+        <p id="shareLabel" class="text-[10px] text-red-300"></p>
+      </div>
+    </div>
+    <div class="text-[11px] text-red-200 mb-2">
+      <span class="text-red-400 font-semibold">Summary:</span>
+      <p id="shareSummary" class="mt-1"></p>
+    </div>
+    <div class="text-[11px] text-red-300">
+      <span class="text-red-400 font-semibold">Sentiment:</span>
+      <span id="shareSentiment"></span>
+    </div>
+    <div class="mt-3 text-[9px] text-red-500/80 flex items-center justify-between">
+      <span>Generated by TruthLens (Prototype)</span>
+      <span>neon edition ⚡</span>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/analyze";
+
+    const form = document.getElementById("analyzeForm");
+    const urlInput = document.getElementById("urlInput");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const btnText = document.getElementById("btnText");
+    const btnSpinner = document.getElementById("btnSpinner");
+
+    const errorBox = document.getElementById("errorBox");
+    const errorText = document.getElementById("errorText");
+
+    const articleBox = document.getElementById("articleBox");
+    const articleTitle = document.getElementById("articleTitle");
+    const articleDomain = document.getElementById("articleDomain");
+    const summaryText = document.getElementById("summaryText");
+
+    const credibilityBadge = document.getElementById("credibilityBadge");
+    const credLabel = document.getElementById("credLabel");
+    const credScore = document.getElementById("credScore");
+    const credBar = document.getElementById("credBar");
+
+    const sentimentLabel = document.getElementById("sentimentLabel");
+    const sentimentScore = document.getElementById("sentimentScore");
+
+    const copySummaryBtn = document.getElementById("copySummaryBtn");
+    const shareCardBtn = document.getElementById("shareCardBtn");
+
+    const analyzeSection = document.getElementById("analyzeSection");
+    const historySection = document.getElementById("historySection");
+    const analyticsSection = document.getElementById("analyticsSection");
+    const tabButtons = document.querySelectorAll(".tab-btn");
+
+    const historyList = document.getElementById("historyList");
+    const historyEmpty = document.getElementById("historyEmpty");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+
+    const heatmapList = document.getElementById("heatmapList");
+
+    const avgScoreEl = document.getElementById("avgScore");
+
+    const HISTORY_KEY = "truthlens_history_v1";
+
+    const sampleLinks = [
+      "https://www.bbc.com/news/science-environment-68014587",
+      "https://www.reuters.com/technology/google-announces-new-ai-tools-2024-02-15/",
+      "https://www.aljazeera.com/news/2024/2/1/india-budget-2024-key-highlights",
+      "https://www.washingtonpost.com/world/2024/01/30/india-electric-vehicles-growth/",
+      "https://www.cnn.com/2024/02/10/tech/nasa-moon-mission-launch",
+      "https://www.dw.com/en/india-economy-growth-forecast/a-68238139",
+      "https://www.nytimes.com/2024/02/05/world/asia/india-climate-change-report.html",
+      "https://www.theguardian.com/world/2024/feb/01/india-ai-regulation-policy-announced",
+      "https://indianexpress.com/article/technology/tech-news/ai-model-breakthrough-2024-9155665/",
+      "https://www.ndtv.com/world-news/major-earthquake-rocks-region-4865921",
+      "https://www.hindustantimes.com/india-news/india-prepares-major-tech-push-2024-101706810481665.html",
+      "https://www.indiatoday.in/technology/news/story/big-smartphone-update-coming-soon-2024-2507856-2024-02-05",
+      "https://www.economictimes.com/tech/technology/ai-startups-rise-in-india-2024/articleshow/107497564.cms",
+      "https://timesofindia.indiatimes.com/india/new-policy-updates/articleshow/106847612.cms",
+      "https://www.theonion.com/new-mars-creature-discovered-1851139021",
+      "https://clickhole.com/world-leaders-shocked-after-cat-becomes-president/",
+      "https://breakingnewstodayfake.com/india-finds-ocean-on-moon-2024",
+      "https://globaltruthbuzz.com/shocking-ai-robot-rebels-against-creator/",
+      "https://mysteryworldnow.com/alien-signal-india-2024",
+      "https://superviralnews.net/man-builds-time-machine-with-fan-and-duct-tape/"
+    ];
+
+    function fillRandomURL() {
+      const randomURL = sampleLinks[Math.floor(Math.random() * sampleLinks.length)];
+      urlInput.value = randomURL;
+    }
+
+    function setLoading(isLoading) {
+      if (isLoading) {
+        analyzeBtn.disabled = true;
+        btnText.textContent = "Scanning...";
+        btnSpinner.classList.remove("hidden");
+      } else {
+        analyzeBtn.disabled = false;
+        btnText.textContent = "Run Neon Scan";
+        btnSpinner.classList.add("hidden");
+      }
+    }
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    function hideError() {
+      errorBox.classList.add("hidden");
+      errorText.textContent = "";
+    }
+
+    function setCredibilityColor(color, score) {
+      let bg, shadow;
+      if (color === "green") {
+        bg = "bg-emerald-500";
+        shadow = "shadow-emerald-400/80";
+      } else if (color === "yellow") {
+        bg = "bg-amber-400";
+        shadow = "shadow-amber-400/80";
+      } else {
+        bg = "bg-red-500";
+        shadow = "shadow-red-500/90";
+      }
+      credBar.className = `h-2 w-0 rounded-full transition-all duration-500 ${bg} shadow-md ${shadow}`;
+      setTimeout(() => {
+        credBar.style.width = score + "%";
+      }, 30);
+    }
+
+    // -------- Heatmap Logic --------
+    function classifySentence(sent) {
+      const s = sent.trim();
+      if (!s) return null;
+
+      const lower = s.toLowerCase();
+      const exclamations = (s.match(/!/g) || []).length;
+      const capsWords = s.split(" ").filter((w) => w.length > 3 && w === w.toUpperCase());
+      const emotionalWords = ["shocking", "horrific", "disaster", "terrifying", "huge", "massive", "unbelievable", "explosive"];
+
+      let emotional = false;
+      if (exclamations >= 2 || capsWords.length >= 2) emotional = true;
+      if (emotionalWords.some((w) => lower.includes(w))) emotional = true;
+
+      if (emotional) return "red";
+
+      const strongWords = ["major", "dramatic", "strong", "crucial", "critical", "urgent", "warning", "alarming"];
+      if (strongWords.some((w) => lower.includes(w))) return "yellow";
+
+      return "green";
+    }
+
+    function renderHeatmap(summary) {
+      heatmapList.innerHTML = "";
+      if (!summary || !summary.trim()) {
+        const p = document.createElement("p");
+        p.className = "text-[11px] text-red-400/70";
+        p.textContent = "No summary available yet.";
+        heatmapList.appendChild(p);
+        return;
+      }
+
+      const sentences = summary
+        .split(/(?<=[.!?])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+
+      if (!sentences.length) {
+        const p = document.createElement("p");
+        p.className = "text-[11px] text-red-400/70";
+        p.textContent = "Could not split summary into sentences.";
+        heatmapList.appendChild(p);
+        return;
+      }
+
+      sentences.forEach((s) => {
+        const label = classifySentence(s);
+        if (!label) return;
+
+        const row = document.createElement("div");
+        let badgeClass = "";
+        let dotClass = "";
+
+        if (label === "red") {
+          badgeClass = "bg-[rgba(60,0,10,0.95)] border border-red-600/90";
+          dotClass = "bg-red-500";
+        } else if (label === "yellow") {
+          badgeClass = "bg-[rgba(60,40,0,0.95)] border border-amber-400/80";
+          dotClass = "bg-amber-400";
+        } else {
+          badgeClass = "bg-[rgba(0,50,20,0.95)] border border-emerald-400/80";
+          dotClass = "bg-emerald-400";
+        }
+
+        row.className = `flex items-start gap-2 rounded-lg px-2 py-1 text-[11px] ${badgeClass}`;
+
+        const dot = document.createElement("span");
+        dot.className = `mt-[5px] w-2 h-2 rounded-full ${dotClass}`;
+
+        const text = document.createElement("p");
+        text.textContent = s;
+
+        row.appendChild(dot);
+        row.appendChild(text);
+        heatmapList.appendChild(row);
+      });
+    }
+
+    // -------- History & Analytics --------
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(history) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }
+
+    function addToHistory(entry) {
+      const history = loadHistory();
+      history.unshift(entry);
+      if (history.length > 50) history.pop();
+      saveHistory(history);
+      renderHistory();
+      updateAnalytics();
+    }
+
+    function clearHistory() {
+      localStorage.removeItem(HISTORY_KEY);
+      renderHistory();
+      updateAnalytics();
+    }
+
+    function renderHistory() {
+      const history = loadHistory();
+      if (!history.length) {
+        historyEmpty.classList.remove("hidden");
+        historyList.classList.add("hidden");
+        historyList.innerHTML = "";
+        return;
+      }
+
+      historyEmpty.classList.add("hidden");
+      historyList.classList.remove("hidden");
+      historyList.innerHTML = "";
+
+      history.forEach((item, index) => {
+        const wrapper = document.createElement("div");
+        wrapper.className =
+          "group rounded-xl border border-red-800/80 bg-black/90 px-4 py-3 flex flex-col gap-1 hover:border-[#ff4b7b] hover:bg-[rgba(20,0,15,0.95)] transition shadow-[0_0_18px_rgba(255,0,90,0.7)]";
+
+        const topRow = document.createElement("div");
+        topRow.className = "flex items-start justify-between gap-3";
+
+        const left = document.createElement("div");
+        const titleEl = document.createElement("p");
+        titleEl.className = "text-sm font-medium text-red-50 line-clamp-1";
+        titleEl.textContent = item.title || "Untitled article";
+
+        const metaEl = document.createElement("p");
+        metaEl.className = "text-[11px] text-red-300/80";
+        metaEl.textContent = `${item.domain || "Unknown domain"} • ${item.date}`;
+
+        left.appendChild(titleEl);
+        left.appendChild(metaEl);
+
+        const badge = document.createElement("div");
+        badge.className =
+          "text-[11px] font-semibold px-3 py-1 rounded-full bg-black/90 border border-red-700/90 text-red-100";
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = `${item.score} • ${item.label}`;
+        badge.appendChild(labelSpan);
+
+        topRow.appendChild(left);
+        topRow.appendChild(badge);
+
+        const bottomRow = document.createElement("div");
+        bottomRow.className = "flex items-center justify-between gap-3 mt-1";
+
+        const urlEl = document.createElement("a");
+        urlEl.className =
+          "text-[11px] text-[#ff4b7b] hover:text-red-200 underline underline-offset-2 decoration-red-500/70";
+        urlEl.href = item.url;
+        urlEl.target = "_blank";
+        urlEl.rel = "noopener noreferrer";
+        urlEl.textContent = item.url;
+
+        const tag = document.createElement("span");
+        tag.className =
+          "text-[10px] px-2 py-0.5 rounded-full bg-black/90 border border-red-800/90 text-red-300/90";
+        tag.textContent = `#${history.length - index}`;
+
+        bottomRow.appendChild(urlEl);
+        bottomRow.appendChild(tag);
+
+        wrapper.appendChild(topRow);
+        wrapper.appendChild(bottomRow);
+
+        historyList.appendChild(wrapper);
+      });
+    }
+
+    let sentimentChart = null;
+    let domainChart = null;
+
+    function updateAnalytics() {
+      const history = loadHistory();
+      if (!history.length) {
+        avgScoreEl.textContent = "--";
+        if (sentimentChart) sentimentChart.destroy();
+        if (domainChart) domainChart.destroy();
+        return;
+      }
+
+      // Average score
+      const avg =
+        history.reduce((sum, h) => sum + (h.score || 0), 0) / history.length;
+      avgScoreEl.textContent = avg.toFixed(1);
+
+      // Sentiment distribution
+      const sentimentCounts = {};
+      history.forEach((h) => {
+        const s = h.sentiment || "UNKNOWN";
+        sentimentCounts[s] = (sentimentCounts[s] || 0) + 1;
+      });
+      const sentimentLabels = Object.keys(sentimentCounts);
+      const sentimentValues = sentimentLabels.map((l) => sentimentCounts[l]);
+
+      const sentimentCtx = document.getElementById("sentimentChart").getContext("2d");
+      if (sentimentChart) sentimentChart.destroy();
+      sentimentChart = new Chart(sentimentCtx, {
+        type: "doughnut",
+        data: {
+          labels: sentimentLabels,
+          datasets: [
+            {
+              data: sentimentValues,
+              backgroundColor: [
+                "rgba(56, 189, 248, 0.7)",
+                "rgba(248, 113, 113, 0.8)",
+                "rgba(251, 191, 36, 0.8)",
+                "rgba(52, 211, 153, 0.8)",
+                "rgba(248, 250, 252, 0.7)"
+              ],
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: { color: "#fecaca", font: { size: 10 } },
+            },
+          },
+        },
+      });
+
+      // Domain distribution (top 5)
+      const domainCounts = {};
+      history.forEach((h) => {
+        const d = h.domain || "unknown";
+        domainCounts[d] = (domainCounts[d] || 0) + 1;
+      });
+      const sortedDomains = Object.entries(domainCounts).sort(
+        (a, b) => b[1] - a[1]
+      );
+      const topDomains = sortedDomains.slice(0, 5);
+      const domainLabels = topDomains.map((d) => d[0]);
+      const domainValues = topDomains.map((d) => d[1]);
+
+      const domainCtx = document.getElementById("domainChart").getContext("2d");
+      if (domainChart) domainChart.destroy();
+      domainChart = new Chart(domainCtx, {
+        type: "bar",
+        data: {
+          labels: domainLabels,
+          datasets: [
+            {
+              label: "Scans",
+              data: domainValues,
+              backgroundColor: "rgba(248, 113, 113, 0.8)",
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          scales: {
+            x: {
+              ticks: { color: "#fecaca", font: { size: 10 } },
+              grid: { display: false },
+            },
+            y: {
+              ticks: { color: "#fecaca", font: { size: 10 } },
+              grid: { color: "rgba(148, 27, 61, 0.4)" },
+            },
+          },
+          plugins: {
+            legend: {
+              labels: { color: "#fecaca", font: { size: 10 } },
+            },
+          },
+        },
+      });
+    }
+
+    // Tabs
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+
+        tabButtons.forEach((b) => {
+          b.classList.remove("bg-[rgba(20,0,20,0.9)]", "text-red-50", "shadow-inner", "shadow-black/60");
+          b.classList.add("text-red-200/80");
+        });
+        btn.classList.add("bg-[rgba(20,0,20,0.9)]", "text-red-50", "shadow-inner", "shadow-black/60");
+
+        if (target === "analyze") {
+          analyzeSection.classList.remove("hidden");
+          historySection.classList.add("hidden");
+          analyticsSection.classList.add("hidden");
+        } else if (target === "history") {
+          analyzeSection.classList.add("hidden");
+          historySection.classList.remove("hidden");
+          analyticsSection.classList.add("hidden");
+        } else {
+          analyzeSection.classList.add("hidden");
+          historySection.classList.add("hidden");
+          analyticsSection.classList.remove("hidden");
+          updateAnalytics();
+        }
+      });
+    });
+
+    // Copy summary
+    copySummaryBtn.addEventListener("click", async () => {
+      const text = summaryText.textContent.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copySummaryBtn.textContent = "✅ Copied";
+        setTimeout(() => {
+          copySummaryBtn.textContent = "📋 Copy";
+        }, 1200);
+      } catch {
+        copySummaryBtn.textContent = "⚠️ Failed";
+        setTimeout(() => {
+          copySummaryBtn.textContent = "📋 Copy";
+        }, 1200);
+      }
+    });
+
+    // Share card -> download image
+    const shareCard = document.getElementById("shareCard");
+    const shareTitle = document.getElementById("shareTitle");
+    const shareScore = document.getElementById("shareScore");
+    const shareLabel = document.getElementById("shareLabel");
+    const shareSummary = document.getElementById("shareSummary");
+    const shareSentiment = document.getElementById("shareSentiment");
+
+    shareCardBtn.addEventListener("click", async () => {
+      const summary = summaryText.textContent.trim();
+      if (!summary) return;
+
+      shareTitle.textContent = articleTitle.textContent || "TruthLens Analysis";
+      shareScore.textContent = credScore.textContent || "--";
+      shareLabel.textContent = credLabel.textContent || "";
+      shareSummary.textContent = summary;
+      shareSentiment.textContent =
+        (sentimentLabel.textContent || "-") +
+        " (" +
+        (sentimentScore.textContent || "--") +
+        ")";
+
+      try {
+        const canvas = await html2canvas(shareCard);
+        const link = document.createElement("a");
+        link.download = "truthlens-card.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      } catch (e) {
+        console.error(e);
+      }
+    });
+
+    // Clear history button
+    clearHistoryBtn.addEventListener("click", () => {
+      clearHistory();
+    });
+
+    // Submit form
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideError();
+      articleBox.classList.add("hidden");
+      credScore.textContent = "--";
+      credLabel.textContent = "—";
+      sentimentLabel.textContent = "—";
+      sentimentScore.textContent = "--";
+      credBar.style.width = "0";
+      heatmapList.innerHTML = "";
+
+      const url = urlInput.value.trim();
+      if (!url) {
+        showError("Please paste a news article link.");
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ url }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          showError(data.detail || "Something went wrong while analyzing.");
+          setLoading(false);
+          return;
+        }
+
+        articleTitle.textContent = data.title;
+        articleDomain.textContent = `${data.domain} • ${data.meta.published_date || "No date found"}`;
+        summaryText.textContent = data.summary;
+        articleBox.classList.remove("hidden");
+
+        credScore.textContent = data.credibility.score;
+        credLabel.textContent = data.credibility.label;
+        credibilityBadge.textContent = `Score: ${data.credibility.score}`;
+        setCredibilityColor(data.credibility.color, data.credibility.score);
+
+        sentimentLabel.textContent = `${data.sentiment.label}`;
+        sentimentScore.textContent = data.sentiment.score.toFixed(2);
+
+        renderHeatmap(data.summary);
+
+        const now = new Date();
+        const dateStr = now.toLocaleString();
+        addToHistory({
+          url: data.meta.url || url,
+          title: data.title,
+          domain: data.domain,
+          score: data.credibility.score,
+          label: data.credibility.label,
+          sentiment: data.sentiment.label,
+          date: dateStr,
+        });
+      } catch (err) {
+        console.error(err);
+        showError("Unable to reach the analysis server. Make sure the backend is running.");
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Initial render
+    renderHistory();
+    updateAnalytics();
+  </script>
+</body>
+</html>
